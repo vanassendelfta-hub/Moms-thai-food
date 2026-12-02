@@ -44,7 +44,7 @@
  function uitloggen(metMelding=true){
   if(sessie&&metMelding)auth('logout',{}).catch(()=>{});
   bewaar(null);stopDelen();clearInterval(timer);ritten=[];
-  $('#portaal').hidden=true;$('#inlog').hidden=false;$('#uitloggen').hidden=true;$('#wie').textContent='Mom’s Thai Food';
+  $('#portaal').hidden=true;$('#inlog').hidden=false;$('#uitloggen').hidden=true;$('#meldingenKnop').hidden=true;$('#meldingenVlak').hidden=true;$('#wie').textContent='Mom’s Thai Food';
  }
  $('#uitloggen').onclick=()=>{if(ritten.some(r=>r.status==='Onderweg')&&!confirm('Je hebt nog een bestelling onderweg. Na uitloggen wordt je locatie niet meer gedeeld. Toch uitloggen?'))return;uitloggen();};
  $('#inlogForm').onsubmit=async e=>{
@@ -60,8 +60,18 @@
   vestiging=ik.vestiging||vestiging;
   $('#wie').textContent=(ik.naam||'Bezorger')+(ik.vestiging==='oud-beijerland'?' · Oud-Beijerland':'');
   $('#inlog').hidden=true;$('#portaal').hidden=false;$('#uitloggen').hidden=false;
+  $('#meldingenKnop').hidden=demo||!window.MTFPush;
   await laad();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)laad(true);},20000);
  }
+
+ /* ---------- Pushmeldingen (instelscherm uit mtf-push.js) ---------- */
+ let meldingen=null;
+ $('#meldingenKnop').onclick=async()=>{
+  const vlak=$('#meldingenVlak'),open=vlak.hidden;
+  vlak.hidden=!open;$('#meldingenKnop').setAttribute('aria-expanded',String(open));
+  if(!open)return;
+  if(meldingen)meldingen.herlaad();else meldingen=await MTFPush.mount(vlak,{token:toegang,pad:'bezorger',standaard:['rit']});
+ };
 
  /* ---------- Bestellingen ---------- */
  async function laad(stil=false){
