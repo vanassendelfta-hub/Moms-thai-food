@@ -172,6 +172,42 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!token) return antwoord(401, { fout: "Log in met je persoonlijke account om de inbox te gebruiken." });
+
+  // Alleen voor de serverfunctie mtf-push (servicesleutel): ongelezen mails die nieuwer zijn dan het laatst gemelde bericht.
+  // Leest alleen de kopregels en laat de mails ongelezen staan.
+  if (token === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
+    let b: Record<string, unknown>;
+    try { b = await req.json(); } catch { return antwoord(400, { fout: "Ongeldig verzoek" }); }
+    if (b.actie !== "push_nieuw") return antwoord(400, { fout: "Onbekende actie" });
+    if (!Deno.env.get("MTF_MAIL_WACHTWOORD")) return antwoord(200, { ok: true, ingesteld: false });
+    let imap: Imap | null = null;
+    try {
+      imap = await verbind();
+      const st = await imap.cmd("STATUS INBOX (UIDNEXT UIDVALIDITY)");
+      const getal = (naam: string) => Number(st.map((x) => x.regel.match(new RegExp(naam + " (\\d+)", "i"))?.[1]).find(Boolean) ?? 0);
+      const hoogste = Math.max(0, getal("UIDNEXT") - 1), geldig = getal("UIDVALIDITY");
+      const na = Number(b.na);
+      const berichten: { uid: number; van: string; onderwerp: string }[] = [];
+      if (Number.isInteger(na) && na >= 0 && Number(b.geldig) === geldig && hoogste > na) {
+        await imap.cmd('EXAMINE "INBOX"');
+        const zoek = await imap.cmd(`UID SEARCH UID ${na + 1}:* UNSEEN`);
+        const uids = zoek.flatMap((r) => r.regel.startsWith("* SEARCH") ? r.regel.slice(8).trim().split(/\s+/).filter(Boolean).map(Number) : []).filter((x) => x > na).sort((x, y) => x - y).slice(-10);
+        if (uids.length) {
+          const r = await imap.cmd(`UID FETCH ${uids.join(",")} (UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)])`);
+          for (const x of r) {
+            if (!/^\* \d+ FETCH/i.test(x.regel) || !x.lits[0]) continue;
+            const k = await PostalMime.parse(x.lits[0]);
+            const van = adressen(k.from)[0];
+            berichten.push({ uid: Number(x.regel.match(/UID (\d+)/i)?.[1]), van: van ? (van.naam || van.adres) : "", onderwerp: k.subject ?? "" });
+          }
+          berichten.sort((x, y) => x.uid - y.uid);
+        }
+      }
+      return antwoord(200, { ok: true, ingesteld: true, hoogste, geldig, berichten });
+    } catch (e) {
+      return antwoord(200, { ok: false, fout: e instanceof Fout ? e.message : "Mailbox niet bereikbaar" });
+    } finally { await imap?.sluit(); }
+  }
   const { data: u, error: ue } = await admin.auth.getUser(token);
   if (ue || !u?.user) return antwoord(401, { fout: "Sessie verlopen. Log opnieuw in." });
   const { data: ik } = await admin.from("mtf_staff").select("owner,active").eq("user_id", u.user.id).maybeSingle();
