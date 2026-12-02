@@ -163,7 +163,11 @@ Deno.serve(async (req) => {
     if (actie === "verwerk" || actie === "tik") {
       if (!await isServer(token)) throw new Fout("Niet toegestaan", 401);
       let inbox: Elk = null;
-      if (actie === "tik") { try { inbox = await inboxControle(root); } catch (e) { inbox = { inbox: "fout", reden: String(e).slice(0, 200) }; } }
+      if (actie === "tik") {
+        try { inbox = await inboxControle(root); } catch (e) { inbox = { inbox: "fout", reden: String(e).slice(0, 200) }; }
+        // Oude regels uit de wachtrij opruimen.
+        await root.from("mtf_push_outbox").delete().lt("created_at", new Date(Date.now() - 14 * 86400000).toISOString());
+      }
       return antwoord(200, { ok: true, ...(await verwerk(root)), ...(inbox ?? {}) });
     }
 

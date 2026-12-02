@@ -194,18 +194,12 @@ do $$
 declare s text;
 begin
   foreach s in array array['public','mtf_ob'] loop
-    execute format('drop trigger if exists mtf_push_order on %I.orders', s);
-    execute format('create trigger mtf_push_order after insert or update of status, driver_id, online_payment_state on %I.orders for each row execute function public.mtf_push_order()', s);
-    execute format('drop trigger if exists mtf_push_task on %I.mtf_task_assignees', s);
-    execute format('create trigger mtf_push_task after insert on %I.mtf_task_assignees for each row execute function public.mtf_push_task()', s);
-    execute format('drop trigger if exists mtf_push_stock on %I.mtf_stock', s);
-    execute format('create trigger mtf_push_stock after update of quantity on %I.mtf_stock for each row execute function public.mtf_push_stock()', s);
+    execute format('create or replace trigger mtf_push_order after insert or update of status, driver_id, online_payment_state on %I.orders for each row execute function public.mtf_push_order()', s);
+    execute format('create or replace trigger mtf_push_task after insert on %I.mtf_task_assignees for each row execute function public.mtf_push_task()', s);
+    execute format('create or replace trigger mtf_push_stock after update of quantity on %I.mtf_stock for each row execute function public.mtf_push_stock()', s);
   end loop;
 end $$;
 
 -- Vangnet en inbox-controle: elke 2 minuten. Doet alleen iets als er apparaten zijn aangemeld.
-select cron.unschedule('mtf-push-tik') where exists (select 1 from cron.job where jobname = 'mtf-push-tik');
-select cron.schedule('mtf-push-tik', '*/2 * * * *', $cron$
-  select public.mtf_push_kick('tik') where exists (select 1 from public.mtf_push_subscriptions);
-  delete from public.mtf_push_outbox where created_at < now() - interval '14 days';
-$cron$);
+-- (cron.schedule met een bestaande naam werkt de taak bij; oude wachtrijregels ruimt de serverfunctie op.)
+select cron.schedule('mtf-push-tik', '*/2 * * * *', $cron$select public.mtf_push_kick('tik') where exists (select 1 from public.mtf_push_subscriptions)$cron$);
