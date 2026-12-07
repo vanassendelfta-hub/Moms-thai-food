@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Factuur – Mom’s Thai Food</title>
+<link rel="icon" href="icon-192.png">
+<script src="site-config.js"></script>
+<style>
+:root{--rood:#940c0d;--rood-donker:#6f0809;--goud:#c9993f;--inkt:#231f1e;--zacht:#6b6460;--lijn:#e7ddd0;--papier:#fff;--achter:#f4ede3;--groen:#1d7a3a;--groen-vlak:#e6f4ea}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--achter);color:var(--inkt);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+[hidden]{display:none!important}
+main{max-width:860px;margin:0 auto;padding:20px 14px 56px}
+.laden,.melding{max-width:520px;margin:18vh auto 0;text-align:center;padding:0 12px}
+.melding img{width:84px;height:84px;border-radius:50%}
+.melding h1{font:700 26px/1.25 Georgia,"Times New Roman",serif;margin:18px 0 8px;text-wrap:balance}
+.melding p{color:var(--zacht);margin:0}
+
+/* Betaalblok: alleen op het scherm */
+.betaal{background:#17110f;color:#fbf5ec;border-radius:20px;padding:22px;margin-bottom:18px;border:1px solid #3a2a22}
+.betaal-kop{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.betaal-kop img{width:52px;height:52px;border-radius:50%;flex:none;background:#000}
+.betaal-kop p{margin:0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--goud)}
+.betaal-kop h1{margin:0;font:700 24px/1.2 Georgia,"Times New Roman",serif;text-wrap:balance}
+.betaal .intro{margin:10px 0 0;color:#d9cdbd;font-size:15px}
+.termijnen{display:grid;gap:10px;margin-top:16px}
+.termijn{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;background:#231a16;border:1px solid #3f2e25;border-radius:14px;padding:14px 16px}
+.termijn>div:first-child{flex:1 1 200px;min-width:0}
+.termijn b{display:block;font-size:16px}
+.termijn small{color:#bfb2a1;font-size:13.5px}
+.termijn .bedrag{font:700 22px/1 Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.termijn .rechts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.termijn.betaald{background:#16261b;border-color:#28543a}
+.termijn.betaald small{color:#a8dcb8}
+.vink{display:inline-flex;align-items:center;gap:6px;color:#a8dcb8;font-weight:700;font-size:14px}
+.knop{appearance:none;border:1px solid #e8c47a;background:linear-gradient(180deg,#e9c377,#c9993f);color:#1b1410;font:700 16px/1 inherit;font-family:inherit;border-radius:999px;padding:14px 22px;min-height:48px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.knop:hover{filter:brightness(1.06)}
+.knop:disabled{opacity:.6;cursor:progress}
+.knop:focus-visible,.tekstknop:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
+.knop.later{background:none;border-color:#5a4638;color:#d9cdbd;font-weight:600}
+.onder{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-top:16px}
+.tekstknop{appearance:none;background:none;border:0;padding:6px 0;color:#e9c377;font:600 14.5px/1.3 inherit;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.veilig{font-size:13px;color:#bfb2a1;margin:0}
+.fout{margin:12px 0 0;color:#ffb4b4;font-size:14.5px;min-height:0}
+.status{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-size:15px}
+.status.goed{background:#16261b;border:1px solid #28543a;color:#c9efd5}
+.status.wacht{background:#2a2114;border:1px solid #5c4720;color:#f3dba6}
+.status.grijs{background:#231a16;border:1px solid #3f2e25;color:#d9cdbd}
+
+/* De factuur zelf */
+.vel{position:relative;background:var(--papier);border-radius:6px;box-shadow:0 1px 2px #0001,0 12px 40px #5b3a1a1f;padding:44px 48px 40px;overflow:hidden}
+.vel.concept::before{content:"CONCEPT";position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(64px,17vw,150px)/1 Georgia,serif;color:#940c0d12;transform:rotate(-24deg);pointer-events:none;letter-spacing:.06em}
+.vel.geannuleerd::before{content:"GEANNULEERD";position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(40px,11vw,100px)/1 Georgia,serif;color:#940c0d14;transform:rotate(-24deg);pointer-events:none;letter-spacing:.04em}
+.kop{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;padding-bottom:22px;border-bottom:3px solid var(--rood)}
+.merk{display:flex;align-items:center;gap:14px}
+.merk img{width:72px;height:72px;border-radius:50%}
+.merk strong{display:block;font:700 22px/1.15 Georgia,"Times New Roman",serif;color:var(--rood)}
+.merk span{font-size:13px;color:var(--zacht)}
+.afzender{text-align:right;font-size:13px;line-height:1.6;color:#3f3936}
+.afzender b{color:var(--inkt)}
+.titelrij{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin:28px 0 26px;flex-wrap:wrap}
+.titelrij h2{font:700 34px/1 Georgia,"Times New Roman",serif;margin:0 0 6px;letter-spacing:.02em}
+.titelrij .voor{font-size:15px;color:var(--zacht);margin:0}
+.aan h3,.meta dt{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--zacht);font-weight:600;margin:0 0 4px}
+.aan p{margin:0;line-height:1.5}
+.aan{margin-top:18px}
+.meta{margin:0;display:grid;grid-template-columns:auto auto;gap:5px 18px;font-size:14.5px}
+.meta dt{margin:0;align-self:center}
+.meta dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}
+.regels th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--zacht);font-weight:600;text-align:left;padding:0 0 8px;border-bottom:1px solid var(--inkt)}
+.regels td{padding:11px 0;border-bottom:1px solid var(--lijn);vertical-align:top}
+.regels th:not(:first-child),.regels td:not(:first-child){text-align:right;white-space:nowrap;padding-left:14px;font-variant-numeric:tabular-nums}
+.regels td small{display:block;color:var(--zacht);font-size:13px;line-height:1.4;margin-top:2px}
+.totalen{margin:14px 0 0 auto;width:min(340px,100%)}
+.totalen td{padding:5px 0;font-size:14.5px;color:#3f3936}
+.totalen td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.totalen tr.totaal td{font:700 20px/1.2 Georgia,"Times New Roman",serif;color:var(--inkt);border-top:2px solid var(--inkt);padding-top:10px}
+.totalen tr.totaal td:first-child{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.02em}
+.blok{margin-top:30px}
+.blok h3{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--zacht);font-weight:600;margin:0 0 8px}
+.voorwaarden td{padding:9px 0;border-bottom:1px solid var(--lijn);font-size:15px}
+.voorwaarden td:nth-child(2){color:var(--zacht);padding-left:14px}
+.voorwaarden td:last-child{text-align:right;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;padding-left:14px}
+.label{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:1px}
+.label.ok{background:var(--groen-vlak);color:var(--groen)}
+.label.open{background:#fbefe0;color:#8a5a12}
+.tekst{white-space:pre-wrap;margin:0;font-size:15px}
+.voet{margin-top:34px;padding-top:16px;border-top:1px solid var(--lijn);font-size:12.5px;color:var(--zacht);text-align:center;line-height:1.6}
+
+@media(max-width:640px){
+ main{padding:12px 10px 40px}
+ .betaal{padding:18px 16px;border-radius:16px}
+ .betaal-kop h1{font-size:21px}
+ .termijn .rechts{width:100%;justify-content:space-between}
+ .vel{padding:24px 18px 26px}
+ .kop{flex-direction:column;gap:14px}
+ .afzender{text-align:left}
+ .merk img{width:56px;height:56px}
+ .titelrij{margin:22px 0}
+ .titelrij h2{font-size:28px}
+ .meta{width:100%}
+ .regels th:nth-child(3),.regels td:nth-child(3){display:none}
+ .voorwaarden td:nth-child(2){display:block;padding:0 0 9px;border:0;margin-top:-6px;font-size:13.5px}
+ .voorwaarden tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--lijn)}
+ .voorwaarden td{border:0}
+ .voorwaarden td:nth-child(1){grid-column:1}.voorwaarden td:nth-child(3){grid-column:2;grid-row:1}.voorwaarden td:nth-child(2){grid-column:1/-1}
+}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff}
+ main{max-width:none;padding:0}
+ .betaal,.laden{display:none!important}
+ .vel{box-shadow:none;border-radius:0;padding:0}
+ .regels th:nth-child(3),.regels td:nth-child(3){display:table-cell!important}
+ .regels tr,.voorwaarden tr,.totalen{break-inside:avoid}
+}
+@media(prefers-reduced-motion:no-preference){.knop{transition:filter .15s}}
+</style>
+</head>
+<body>
+<main>
+ <div class="laden" id="laden"><p>Factuur wordt geladen…</p></div>
+ <div class="melding" id="melding" hidden><img src="logo.png" alt=""><h1 id="meldingTitel"></h1><p id="meldingTekst"></p></div>
+ <section class="betaal" id="betaal" hidden aria-labelledby="betaalTitel"></section>
+ <article class="vel" id="vel" hidden></article>
+</main>
+<script src="factuur.js"></script>
+</body>
+</html>
